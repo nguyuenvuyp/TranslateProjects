@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-ai-api
+  namespace: document-ai
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: document-ai-api}
+  template:
+    metadata:
+      labels: {app: document-ai-api}
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/replace/document-ai:latest
+          command: ["uvicorn", "book_translator.api:app", "--host", "0.0.0.0", "--port", "8000"]
+          ports: [{name: http, containerPort: 8000}]
+          envFrom:
+            - configMapRef: {name: document-ai-config}
+            - secretRef: {name: document-ai-secrets}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: http}
+            initialDelaySeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/live, port: http}
+            initialDelaySeconds: 20
+          resources:
+            requests: {cpu: 250m, memory: 512Mi}
+            limits: {cpu: "2", memory: 2Gi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: document-ai-api
+  namespace: document-ai
+spec:
+  selector: {app: document-ai-api}
+  ports: [{name: http, port: 80, targetPort: http}]

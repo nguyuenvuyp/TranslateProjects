@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: document-ai-default-deny-ingress
+  namespace: document-ai
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-ingress
+  namespace: document-ai
+spec:
+  podSelector:
+    matchLabels: {app: document-ai-api}
+  policyTypes: [Ingress]
+  ingress:
+    - ports: [{protocol: TCP, port: 8000}]

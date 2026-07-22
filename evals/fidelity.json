@@ -1,0 +1,26 @@
+[
+  {
+    "id": "preserve-number-url",
+    "source": "Version 2 costs 100 at https://example.com",
+    "translation": "Phiên bản 2 có giá 100 tại https://example.com",
+    "expected_issues": []
+  },
+  {
+    "id": "detect-number-change",
+    "source": "The total is 2026.",
+    "translation": "Tổng số là 2025.",
+    "expected_issues": ["Numbers"]
+  },
+  {
+    "id": "detect-url-change",
+    "source": "Read https://example.com/docs",
+    "translation": "Đọc https://wrong.example/docs",
+    "expected_issues": ["URLs"]
+  },
+  {
+    "id": "detect-corrupted-font",
+    "source": "/CC/C0/BX/BT/CA/CC/C7/BY/BV/C7/C5/C8",
+    "translation": "corrupted",
+    "expected_issues": ["OCR"]
+  }
+]

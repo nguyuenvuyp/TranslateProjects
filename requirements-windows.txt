@@ -1,0 +1,4 @@
+-r requirements.txt
+
+# Maintenance helper for Docker Desktop's Windows named pipe.
+docker>=7,<8

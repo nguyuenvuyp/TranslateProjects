@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: Document AI
+    folder: Document AI
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,49 @@
+services:
+  keycloak-postgres:
+    image: postgres:16-alpine
+    profiles: ["identity"]
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-local-keycloak-db-password}
+    volumes:
+      - keycloak-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2
+    profiles: ["identity"]
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-local-keycloak-db-password}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-local-keycloak-admin}
+      KC_HTTP_ENABLED: "true"
+      KC_HOSTNAME: http://localhost:8081
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./infra/keycloak/document-ai-realm.json:/opt/keycloak/data/import/document-ai-realm.json:ro
+    depends_on:
+      keycloak-postgres:
+        condition: service_healthy
+
+  api:
+    environment:
+      AUTH_MODE: oidc
+      OIDC_ISSUER: http://localhost:8081/realms/document-ai
+      OIDC_JWKS_URL: http://keycloak:8080/realms/document-ai/protocol/openid-connect/certs
+      OIDC_AUDIENCE: document-ai-api
+    depends_on:
+      keycloak:
+        condition: service_started
+
+volumes:
+  keycloak-postgres-data:

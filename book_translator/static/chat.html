@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Document AI Chat</title>
+  <style>
+    body{font:16px system-ui;margin:0;background:#0b1020;color:#e8ecf7}main{max-width:850px;margin:auto;padding:24px}
+    input,textarea,button{font:inherit;border-radius:8px;border:1px solid #34405f;padding:10px;background:#151d33;color:inherit}
+    input{width:100%;box-sizing:border-box;margin:5px 0 12px}textarea{width:100%;height:90px;box-sizing:border-box}
+    button{background:#5d7cff;border:0;cursor:pointer;margin-top:8px}.message{padding:12px;margin:10px 0;border-radius:10px;background:#151d33}
+    .assistant{border-left:4px solid #5d7cff}.muted{color:#9ca9c9;font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  </style>
+</head>
+<body><main>
+  <h1>Document AI Chat</h1><p class="muted">Chỉ trả lời từ tài liệu final-ready và hiển thị citation.</p>
+  <div class="row"><label>API key hoặc Bearer token<input id="key" type="password"></label><label>Tenant (API-key mode)<input id="tenant" value="default"></label></div>
+  <label>Final-ready job ID<input id="job"></label><button onclick="start()">Tạo phiên chat</button>
+  <div id="messages"></div><textarea id="question" placeholder="Hỏi tài liệu..."></textarea><button onclick="send()">Gửi</button>
+  <script>
+    let sessionId=null; const headers=()=>{const h={'Content-Type':'application/json','X-Tenant-ID':tenant.value};if(key.value.split('.').length===3)h.Authorization='Bearer '+key.value;else h['X-API-Key']=key.value;return h};
+    const add=(role,text,cites=[])=>{const d=document.createElement('div');d.className='message '+role;d.textContent=text+(cites.length?'\n\nNguồn: '+cites.join(', '):'');messages.appendChild(d)};
+    async function start(){const r=await fetch('/v1/chat/sessions',{method:'POST',headers:headers(),body:JSON.stringify({job_id:job.value||null,title:'Document chat'})});const d=await r.json();if(!r.ok)return add('assistant',JSON.stringify(d));sessionId=d.id;add('assistant','Đã tạo phiên '+sessionId)}
+    async function send(){if(!sessionId)return add('assistant','Hãy tạo phiên trước.');const q=question.value;add('user',q);question.value='';const r=await fetch(`/v1/chat/sessions/${sessionId}/messages`,{method:'POST',headers:headers(),body:JSON.stringify({question:q,generate_answer:true})});const d=await r.json();add('assistant',d.answer||JSON.stringify(d),d.citations||[])}
+  </script>
+</main></body></html>

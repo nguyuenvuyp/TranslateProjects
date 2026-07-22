@@ -1,0 +1,11 @@
+.venv
+.git
+.pytest_cache
+__pycache__
+*.pyc
+.work
+.platform
+.demo
+outputs
+input
+.env

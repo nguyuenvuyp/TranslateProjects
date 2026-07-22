@@ -1,0 +1,85 @@
+{
+  "realm": "document-ai",
+  "enabled": true,
+  "displayName": "Document AI Local Identity",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {"name": "viewer"},
+      {"name": "operator"},
+      {"name": "tenant_admin"},
+      {"name": "platform_admin"}
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "document-ai-api",
+      "name": "Document AI API",
+      "enabled": true,
+      "bearerOnly": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "document-ai-cli",
+      "name": "Document AI Local CLI",
+      "enabled": true,
+      "publicClient": true,
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:8000/*"],
+      "webOrigins": ["http://localhost:8000"],
+      "protocol": "openid-connect",
+      "protocolMappers": [
+        {
+          "name": "document-ai-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "document-ai-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "tenant-id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenant_id",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "demo-operator",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Operator",
+      "email": "demo-operator@example.invalid",
+      "attributes": {"tenant_id": ["demo"]},
+      "realmRoles": ["viewer", "operator"],
+      "credentials": [{"type": "password", "value": "demo-password", "temporary": false}]
+    },
+    {
+      "username": "demo-viewer",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Demo",
+      "lastName": "Viewer",
+      "email": "demo-viewer@example.invalid",
+      "attributes": {"tenant_id": ["demo"]},
+      "realmRoles": ["viewer"],
+      "credentials": [{"type": "password", "value": "demo-password", "temporary": false}]
+    }
+  ]
+}

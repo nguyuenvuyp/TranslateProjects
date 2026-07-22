@@ -1,0 +1,24 @@
+services:
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ["security"]
+    volumes:
+      - clamav-data:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/clamdcheck.sh"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+
+  api:
+    environment:
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: 3310
+      MALWARE_SCAN_FAIL_CLOSED: "true"
+    depends_on:
+      clamav:
+        condition: service_healthy
+
+volumes:
+  clamav-data:

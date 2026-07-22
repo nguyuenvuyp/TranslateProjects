@@ -1,0 +1,12 @@
+# Packet-local hygiene (đảm bảo không có artifact lọt vào packet)
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.work/
+outputs/
+.demo/
+.platform/
+*.zip
+page_idx_*.png
